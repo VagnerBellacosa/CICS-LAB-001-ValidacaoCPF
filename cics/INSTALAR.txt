@@ -1,0 +1,51 @@
+BELLACOSA MAINFRAME - BM-CICS-LAB-001
+Roteiro INTERATIVO para a regiao CICS de desenvolvimento (nao e JCL).
+Execute cada comando individualmente no terminal 3270.
+Confirme que CPF1, CPFPGM, BELLALAB e BELLALIB nao colidem com
+recursos existentes. Use somente recursos e bibliotecas autorizados.
+
+1. Se a biblioteca LOAD NAO estiver na DFHRPL, e se autorizado:
+   CEDA DEFINE LIBRARY(BELLALIB) GROUP(BELLALAB)
+   Na tela CEDA, informe DSNAME01=PADAWAN.CICS.LOAD
+   (substitua PADAWAN pelo HLQ correto) e STATUS=ENABLED.
+   CEDA INSTALL LIBRARY(BELLALIB) GROUP(BELLALAB)
+   CEMT INQUIRE LIBRARY(BELLALIB)
+
+2. Definir o programa e preencher os atributos na tela:
+   CEDA DEFINE PROGRAM(CPFPGM) GROUP(BELLALAB)
+   LANGUAGE=COBOL, STATUS=ENABLED, CONCURRENCY=QUASIRENT,
+   API=CICSAPI, EXECKEY=USER, DATALOCATION=ANY.
+   Confirme a definicao.
+
+3. Definir a transacao e preencher os atributos na tela:
+   CEDA DEFINE TRANSACTION(CPF1) GROUP(BELLALAB)
+   PROGRAM=CPFPGM, STATUS=ENABLED, TASKDATALOC=ANY,
+   TASKDATAKEY=USER; demais atributos conforme o ambiente.
+   Confirme a definicao.
+
+4. Instalar:
+   CEDA INSTALL PROGRAM(CPFPGM) GROUP(BELLALAB)
+   CEDA INSTALL TRANSACTION(CPF1) GROUP(BELLALAB)
+
+5. Conferir:
+   CEMT INQUIRE PROGRAM(CPFPGM)
+   CEMT INQUIRE TRANSACTION(CPF1)
+
+6. Pressione CLEAR antes de cada execucao:
+   CPF1 52998224725
+   CPF1 12345678900
+
+7. Para depuracao autorizada:
+   CEDF
+   CPF1 52998224725
+   CEDF OFF
+
+8. Apos recompilar e confirmar RC=0:
+   CEMT SET PROGRAM(CPFPGM) NEWCOPY
+
+   Conforme a versao e os atributos do programa, o administrador
+   pode optar por PHASEIN. Nao reinicie uma regiao compartilhada.
+
+Observacao: nao altere a lista de grupos de startup nem substitua
+recursos preexistentes. A persistencia de instalacao e a seguranca
+sao responsabilidades da administracao CICS local.
